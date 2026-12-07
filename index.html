@@ -1,2 +1,502 @@
-大家好我是HSIANG
+
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="飛鏢分數結鏢推薦工具">
+<title>飛鏢結鏢推薦</title>
+
+<style>
+:root {
+  --bg: #10151d;
+  --panel: #19222e;
+  --text: #f3f6fa;
+  --muted: #a7b3c2;
+  --accent: #f4b942;
+  --green: #4bd49b;
+  --line: #2c3948;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background: radial-gradient(circle at 15% 0%, #243346 0, transparent 35%), var(--bg);
+  font-family: system-ui, "Microsoft JhengHei", sans-serif;
+}
+
+.wrap {
+  width: min(920px, 92%);
+  margin: auto;
+  padding: 42px 0 56px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: .8rem;
+  letter-spacing: .18em;
+  font-weight: 800;
+}
+
+h1 {
+  font-size: clamp(2rem, 6vw, 3rem);
+  margin: 9px 0;
+}
+
+header p { color: var(--muted); }
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 16px 40px #0003;
+}
+
+.panel h2 {
+  font-size: 1.05rem;
+  margin: 0 0 18px;
+}
+
+label {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 9px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid #405064;
+  background: #101923;
+  color: white;
+  font-size: 2rem;
+  font-weight: 800;
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--accent);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: .8rem;
+  margin: 9px 0 18px;
+}
+
+button {
+  border: 0;
+  border-radius: 11px;
+  padding: 12px 17px;
+  cursor: pointer;
+  font-weight: 800;
+  transition: .15s;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.primary {
+  width: 100%;
+  background: var(--accent);
+  color: #1b2027;
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.quick button {
+  background: #202c3a;
+  color: white;
+  padding: 8px 12px;
+}
+
+.result-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.score {
+  color: var(--accent);
+  font-size: 2.5rem;
+  font-weight: 900;
+}
+
+.tag {
+  color: var(--green);
+  background: #4bd49b18;
+  padding: 6px 10px;
+  border-radius: 99px;
+  font-size: .75rem;
+}
+
+.routes {
+  display: grid;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.route {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #111a24;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px 14px;
+}
+
+.route strong { font-size: 1rem; }
+
+.route small {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.empty {
+  color: var(--muted);
+  line-height: 1.7;
+  padding: 14px 0;
+}
+
+.full { grid-column: 1 / -1; }
+
+.tips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.tip {
+  background: #111a24;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.tip b {
+  display: block;
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+
+.tip span {
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+footer {
+  text-align: center;
+  color: #758395;
+  font-size: .8rem;
+  margin-top: 24px;
+}
+
+@media (max-width: 680px) {
+  .layout { grid-template-columns: 1fr; }
+  .full { grid-column: auto; }
+  .tips { grid-template-columns: 1fr; }
+  .wrap { padding-top: 28px; }
+}
+</style>
+</head>
+
+<body>
+
+<main class="wrap">
+
+<header>
+  <div class="eyebrow">DARTS CHECKOUT HELPER</div>
+  <h1>🎯 飛鏢結鏢推薦</h1>
+  <p>輸入目前剩餘分數，快速找出三鏢內的結鏢路線。</p>
+</header>
+
+<section class="layout">
+
+  <div class="panel">
+    <h2>輸入剩餘分數</h2>
+
+    <label for="score">目前分數（2–170）</label>
+
+    <input
+      id="score"
+      type="number"
+      min="2"
+      max="170"
+      value="121"
+      inputmode="numeric"
+      placeholder="例如：121"
+    >
+
+    <p class="hint">
+      標準 501 規則：最後一鏢必須命中雙倍區（Double Out）。
+    </p>
+
+    <button class="primary" id="findBtn">
+      推薦結鏢路線
+    </button>
+
+    <div class="quick">
+      <button data-score="170">170</button>
+      <button data-score="121">121</button>
+      <button data-score="100">100</button>
+      <button data-score="80">80</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="result-top">
+      <h2>推薦結果</h2>
+      <span class="tag">DOUBLE OUT</span>
+    </div>
+
+    <div class="score" id="resultScore">—</div>
+
+    <div id="result" class="empty">
+      輸入分數後，按下「推薦結鏢路線」開始計算。
+    </div>
+  </div>
+
+  <div class="panel full">
+    <h2>結鏢小提醒</h2>
+
+    <div class="tips">
+      <div class="tip">
+        <b>先確認剩餘分數</b>
+        <span>避免打超分或留下無法結鏢的分數。</span>
+      </div>
+
+      <div class="tip">
+        <b>熟悉常用雙倍</b>
+        <span>D20、D16 等常見目標值得練習。</span>
+      </div>
+
+      <div class="tip">
+        <b>保留下一鏢彈性</b>
+        <span>選擇自己最穩定的路線。</span>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<footer>
+  簡易結鏢輔助工具｜適用於標準 Double Out 規則
+</footer>
+
+</main>
+
+<script>
+
+// 建立所有可用的飛鏢分數
+function makeThrows() {
+  const throws = [];
+
+  for (let n = 1; n <= 20; n++) {
+
+    throws.push({
+      value: n,
+      label: `S${n}`,
+      rank: 4
+    });
+
+    throws.push({
+      value: n * 2,
+      label: `D${n}`,
+      rank: n === 20 ? 1 : n === 16 ? 2 : 3
+    });
+
+    throws.push({
+      value: n * 3,
+      label: `T${n}`,
+      rank: n === 20 ? 1 : n === 19 ? 2 : 3
+    });
+  }
+
+  throws.push({
+    value: 25,
+    label: 'SB',
+    rank: 4
+  });
+
+  throws.push({
+    value: 50,
+    label: 'DB',
+    rank: 1
+  });
+
+  return throws;
+}
+
+const allThrows = makeThrows();
+
+const doubles = allThrows.filter(t =>
+  t.label.startsWith('D') || t.label === 'DB'
+);
+
+// 計算三鏢內的結鏢路線
+function findRoutes(target) {
+
+  const routes = [];
+
+  for (const last of doubles) {
+
+    if (last.value === target) {
+      routes.push([last]);
+    }
+
+    for (const first of allThrows) {
+
+      if (first.value + last.value === target) {
+        routes.push([first, last]);
+      }
+
+      for (const second of allThrows) {
+
+        if (
+          first.value + second.value + last.value === target
+        ) {
+          routes.push([first, second, last]);
+        }
+      }
+    }
+  }
+
+  // 避免重複路線
+  const unique = new Map();
+
+  for (const route of routes) {
+    const key = route.map(t => t.label).join(' → ');
+
+    if (!unique.has(key)) {
+      unique.set(key, route);
+    }
+  }
+
+  // 優先顯示鏢數少、常用目標的路線
+  return [...unique.values()]
+    .sort((a, b) => {
+
+      if (a.length !== b.length) {
+        return a.length - b.length;
+      }
+
+      const rankA = a.reduce((s, t) => s + t.rank, 0);
+      const rankB = b.reduce((s, t) => s + t.rank, 0);
+
+      return rankA - rankB;
+    })
+    .slice(0, 5);
+}
+
+// 執行計算
+function calculate() {
+
+  const score = Number(
+    document.getElementById('score').value
+  );
+
+  const result = document.getElementById('result');
+  const resultScore = document.getElementById('resultScore');
+
+  resultScore.textContent =
+    Number.isFinite(score) && score > 0 ? score : '—';
+
+  if (
+    !Number.isInteger(score) ||
+    score < 2 ||
+    score > 170
+  ) {
+    result.innerHTML =
+      '<p class="empty">請輸入 2 到 170 之間的整數分數。</p>';
+    return;
+  }
+
+  const routes = findRoutes(score);
+
+  if (!routes.length) {
+    result.innerHTML =
+      '<p class="empty">目前沒有找到三鏢內的標準結鏢路線。建議先降低分數，再安排雙倍結鏢。</p>';
+    return;
+  }
+
+  result.innerHTML =
+    '<div class="routes">' +
+
+    routes.map((route, i) => {
+
+      const labels = route
+        .map(t => t.label)
+        .join(' → ');
+
+      return `
+        <div class="route">
+          <strong>${i === 0 ? '⭐ ' : ''}${labels}</strong>
+          <small>${route.length} 鏢</small>
+        </div>
+      `;
+
+    }).join('') +
+
+    '</div>' +
+
+    '<p class="hint">路線為計算建議，請依照自己的慣用雙倍區與手感選擇。</p>';
+}
+
+// 按鈕事件
+document.getElementById('findBtn')
+  .addEventListener('click', calculate);
+
+// Enter 鍵計算
+document.getElementById('score')
+  .addEventListener('keydown', e => {
+    if (e.key === 'Enter') calculate();
+  });
+
+// 快速分數選擇
+document.querySelectorAll('[data-score]')
+  .forEach(button => {
+
+    button.addEventListener('click', () => {
+
+      document.getElementById('score').value =
+        button.dataset.score;
+
+      calculate();
+    });
+
+  });
+
+// 頁面載入時先計算預設分數
+calculate();
+
+</script>
+
+</body>
+</html>
 
